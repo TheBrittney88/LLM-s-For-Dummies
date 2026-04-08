@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLMs for Dummies</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=IBM+Plex+Mono:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0e0c;
+    --paper: #f5f0e8;
+    --cream: #ede8dc;
+    --accent: #d4420a;
+    --accent2: #1a4f8a;
+    --mid: #6b6560;
+    --rule: #c8c0b0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.65;
+  }
+
+  /* MASTHEAD */
+  .masthead {
+    border-bottom: 3px solid var(--ink);
+    padding: 18px 48px 0;
+    background: var(--paper);
+  }
+  .masthead-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--mid);
+    letter-spacing: 0.08em;
+  }
+  .masthead-top .issue { color: var(--accent); font-weight: 700; }
+
+  .masthead h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(4rem, 10vw, 8.5rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  .masthead h1 span { color: var(--accent); font-style: italic; }
+
+  .masthead-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    color: var(--mid);
+    padding: 10px 0 16px;
+    text-transform: uppercase;
+  }
+
+  /* HERO BANNER */
+  .hero-banner {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 52px 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .hero-banner h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3.5vw, 3rem);
+    font-weight: 700;
+    font-style: italic;
+    line-height: 1.15;
+  }
+  .hero-banner h2 em { color: var(--accent); font-style: normal; }
+  .hero-banner p {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #ccc5b9;
+  }
+  .hero-banner p strong { color: var(--paper); font-weight: 500; }
+
+  /* MAIN BODY */
+  .body-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 48px;
+  }
+
+  /* SECTION HEADERS */
+  .section-marker {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 40px 0 20px;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 32px;
+  }
+  .section-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--paper);
+    background: var(--ink);
+    padding: 4px 10px;
+    letter-spacing: 0.1em;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  /* TWO-COLUMN LAYOUT */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 40px;
+  }
+  .three-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 28px;
+    margin-bottom: 40px;
+  }
+
+  /* PROSE */
+  p { margin-bottom: 1.2em; font-size: 1rem; }
+  .lede {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--ink);
+    margin-bottom: 1.4em;
+    border-left: 4px solid var(--accent);
+    padding-left: 18px;
+  }
+
+  /* PULL QUOTE */
+  .pull-quote {
+    background: var(--cream);
+    border-left: 5px solid var(--accent);
+    padding: 28px 32px;
+    margin: 32px 0;
+  }
+  .pull-quote blockquote {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-style: italic;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .pull-quote cite {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    font-style: normal;
+    color: var(--mid);
+    letter-spacing: 0.08em;
+    margin-top: 10px;
+    text-transform: uppercase;
+  }
+
+  /* FACT BOX */
+  .fact-box {
+    border: 2px solid var(--ink);
+    padding: 24px 28px;
+    margin-bottom: 32px;
+  }
+  .fact-box-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .fact-box h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .fact-box ul {
+    list-style: none;
+    padding: 0;
+  }
+  .fact-box ul li {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.95rem;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .fact-box ul li:last-child { border-bottom: none; }
+  .fact-box ul li .bullet {
+    color: var(--accent);
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* VERDICT CARDS */
+  .verdict-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+  .verdict-card {
+    padding: 24px;
+    border: 1.5px solid var(--rule);
+  }
+  .verdict-card.yes { border-top: 4px solid #2a7a4b; }
+  .verdict-card.no { border-top: 4px solid var(--accent); }
+  .verdict-card.maybe { border-top: 4px solid var(--accent2); }
+  .verdict-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .verdict-card.yes .verdict-tag { color: #2a7a4b; }
+  .verdict-card.no .verdict-tag { color: var(--accent); }
+  .verdict-card.maybe .verdict-tag { color: var(--accent2); }
+  .verdict-card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .verdict-card p { font-size: 0.88rem; color: #444; margin: 0; }
+
+  /* CODE/MONO CALLOUT */
+  .mono-callout {
+    background: var(--ink);
+    color: #b8f0c8;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    padding: 20px 26px;
+    margin: 24px 0;
+    line-height: 1.8;
+  }
+  .mono-callout .comment { color: #668866; }
+  .mono-callout .keyword { color: #f0b860; }
+  .mono-callout .string { color: #f07878; }
+
+  /* ANALOGY BOX */
+  .analogy {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 20px;
+    align-items: start;
+    background: var(--cream);
+    padding: 24px;
+    margin-bottom: 24px;
+    border: 1px solid var(--rule);
+  }
+  .analogy-icon {
+    font-size: 2.5rem;
+    line-height: 1;
+    padding-top: 4px;
+  }
+  .analogy h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .analogy p { font-size: 0.9rem; margin: 0; color: #333; }
+
+  /* MYTH/FACT TABLE */
+  .myth-table { width: 100%; border-collapse: collapse; margin-bottom: 40px; }
+  .myth-table th {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 12px 20px;
+    text-align: left;
+  }
+  .myth-table td {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.92rem;
+    vertical-align: top;
+  }
+  .myth-table tr:nth-child(even) td { background: var(--cream); }
+  .myth-table .myth-col { color: var(--accent); font-style: italic; }
+  .myth-table .fact-col { color: #1a4f1a; }
+
+  /* DIVIDER */
+  .rule { border: none; border-top: 1px solid var(--rule); margin: 36px 0; }
+  .rule-heavy { border: none; border-top: 3px solid var(--ink); margin: 40px 0; }
+
+  /* FOOTNOTE AREA */
+  .footnote-area {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 48px;
+    margin-top: 60px;
+    text-align: center;
+  }
+  .footnote-area h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-style: italic;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .footnote-area p { color: #ccc5b9; max-width: 600px; margin: 0 auto 10px; }
+  .footnote-area .final-mono {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--mid);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 24px;
+  }
+
+  @media (max-width: 700px) {
+    .masthead, .hero-banner, .body-wrap, .footnote-area { padding-left: 20px; padding-right: 20px; }
+    .hero-banner, .two-col, .three-col, .verdict-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <div class="masthead-top">
+    <span>The Plain-Language Technology Review</span>
+    <span class="issue">Special Issue: Artificial Intelligence</span>
+    <span>Vol. 1 &nbsp;·&nbsp; What You Actually Need to Know</span>
+  </div>
+  <h1>LLMs for<br><span>Dummies</span></h1>
+  <div class="masthead-sub">Large Language Models — Demystified, Deflated, and Explained Without the Hype</div>
+</header>
+
+<!-- HERO BANNER -->
+<div class="hero-banner">
+  <div>
+    <h2>It doesn't <em>think.</em><br>It doesn't <em>feel.</em><br>It predicts the next word.</h2>
+  </div>
+  <div>
+    <p>Every time someone says an AI "wants" something, "believes" something, or "knows" something — a very ordinary piece of statistics software gets dressed up in a costume it doesn't deserve.</p>
+    <p>This guide cuts through the noise. <strong>Here's what large language models actually are, how they work, and exactly where they break down.</strong></p>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="body-wrap">
+
+  <!-- SECTION 1: WHAT IS AN LLM -->
+  <div class="section-marker">
+    <span class="section-num">01</span>
+    <span class="section-title">What on Earth Is a Large Language Model?</span>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <p class="lede">Strip away the branding and a large language model is, at its core, a very sophisticated autocomplete system.</p>
+      <p>You know how your phone's keyboard guesses the next word when you're typing? An LLM does something similar — but trained on hundreds of billions of words from the internet, books, articles, and code, and scaled up by orders of magnitude.</p>
+      <p>The result is a system that has become extraordinarily good at producing text that <em>sounds right</em> in context. It can write essays, answer questions, generate code, and hold a conversation — not because it understands any of it, but because it has seen so many patterns that it knows what plausibly comes next.</p>
+    </div>
+    <div>
+      <div class="mono-callout">
+        <span class="comment">// What an LLM actually does:</span><br><br>
+        input: <span class="string">"The capital of France is"</span><br>
+        model: <span class="keyword">predict_next_token()</span><br>
+        output: <span class="string">"Paris"</span><br><br>
+        <span class="comment">// It doesn't "know" Paris.</span><br>
+        <span class="comment">// It learned that "Paris" follows</span><br>
+        <span class="comment">// this phrase more often than</span><br>
+        <span class="comment">// anything else in training data.</span>
+      </div>
+      <div class="fact-box">
+        <div class="fact-box-label">The Term Explained</div>
+        <h3>What Does "Large Language Model" Mean?</h3>
+        <ul>
+          <li><span class="bullet">L</span> <strong>Large</strong> — billions of adjustable parameters (not "brain cells")</li>
+          <li><span class="bullet">L</span> <strong>Language</strong> — works with text tokens, not meaning or concepts</li>
+          <li><span class="bullet">M</span> <strong>Model</strong> — a mathematical function, not a mind</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <hr class="rule-heavy">
+
+  <!-- SECTION 2: HOW TRAINING WORKS -->
+  <div class="section-marker">
+    <span class="section-num">02</span>
+    <span class="section-title">How Does Training Actually Work?</span>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <p>Training is a process of statistical optimization. The model starts knowing nothing — just random numbers. It is shown an enormous amount of text and asked, over and over: <em>"What token comes next?"</em></p>
+      <p>When it guesses wrong, the error is measured and the model's internal numbers are adjusted — billions of tiny tweaks — to make it slightly less wrong next time. Repeat this trillions of times across a dataset the size of a small library, and you get a model that is extremely good at pattern completion.</p>
+      <p>This process is called <strong>gradient descent</strong> — not "learning" in the human sense. The model has no memory of any specific training example afterward. It only retains the statistical residue of patterns across all of them.</p>
+    </div>
+    <div>
+      <div class="analogy">
+        <div class="analogy-icon">📚</div>
+        <div>
+          <h4>The Library Analogy</h4>
+          <p>Imagine reading every book, article, and webpage ever written — then being asked to write without being allowed to look anything up again. You'd be drawing on patterns in everything you read. You'd be good at it. You'd also confidently mix up details, misattribute quotes, and fill gaps with plausible-sounding fiction. That's an LLM.</p>
+        </div>
+      </div>
+      <div class="analogy">
+        <div class="analogy-icon">🎵</div>
+        <div>
+          <h4>The Music Analogy</h4>
+          <p>A musician who has internalized every jazz standard knows what chord "wants" to resolve where. They don't think about it — it's pattern. They can improvise something beautiful without "understanding" music theory consciously. LLMs do the same with language, except there's no musician. Just the pattern.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="rule">
+
+  <div class="pull-quote">
+    <blockquote>"Training does not produce understanding. It produces a very dense, very useful map of which patterns follow which — and nothing more."</blockquote>
+    <cite>— The core truth people miss</cite>
+  </div>
+
+  <hr class="rule-heavy">
+
+  <!-- SECTION 3: WHAT LLMs CAN AND CANNOT DO -->
+  <div class="section-marker">
+    <span class="section-num">03</span>
+    <span class="section-title">The Honest Capability Inventory</span>
+  </div>
+
+  <p style="margin-bottom: 28px;">Let's go through what these systems can actually do — and where the wheels fall off.</p>
+
+  <div class="verdict-grid">
+    <div class="verdict-card yes">
+      <div class="verdict-tag">✓ Yes, it can do this</div>
+      <h4>Generate fluent, coherent text</h4>
+      <p>Essays, emails, summaries, dialogue, code — it produces plausible, readable output across almost any format it has seen in training.</p>
+    </div>
+    <div class="verdict-card yes">
+      <div class="verdict-tag">✓ Yes, it can do this</div>
+      <h4>Explain concepts using patterns</h4>
+      <p>If a concept was well-represented in training data, an LLM can produce a good explanation — because that explanation existed somewhere in its training.</p>
+    </div>
+    <div class="verdict-card yes">
+      <div class="verdict-tag">✓ Yes, it can do this</div>
+      <h4>Translate, reformat, and transform text</h4>
+      <p>Language conversion, style changes, summarization, restructuring — anything that is pattern-matching between text forms.</p>
+    </div>
+    <div class="verdict-card yes">
+      <div class="verdict-tag">✓ Yes, it can do this</div>
+      <h4>Write and debug code</h4>
+      <p>Code is just another pattern in the training data. LLMs can produce functional code, explain errors, and suggest fixes — with the same caveats about hallucination that apply to everything else.</p>
+    </div>
+    <div class="verdict-card no">
+      <div class="verdict-tag">✗ No. Genuinely not possible</div>
+      <h4>Tell you what time or date it is</h4>
+      <p>An LLM has no clock, no calendar, no connection to the present moment. It knows roughly when its training data ended — but it cannot know what day it is when you are talking to it.</p>
+    </div>
+    <div class="verdict-card no">
+      <div class="verdict-tag">✗ No. Genuinely not possible</div>
+      <h4>Feel anything</h4>
+      <p>There is no subjective experience. When an LLM says "I'm happy to help," it has produced the most statistically likely continuation of your prompt. The word "happy" carries no emotional state.</p>
+    </div>
+    <div class="verdict-card no">
+      <div class="verdict-tag">✗ No. Genuinely not possible</div>
+      <h4>Actually think or reason</h4>
+      <p>LLMs appear to reason, but they are pattern-matching against examples of reasoning in their training data. When the pattern breaks down (novel math problems, unusual logic), they fail in ways no thinker would.</p>
+    </div>
+    <div class="verdict-card no">
+      <div class="verdict-tag">✗ No. Genuinely not possible</div>
+      <h4>Know when they're wrong</h4>
+      <p>An LLM produces output with no internal confidence signal tied to factual accuracy. It can state a falsehood as confidently as a fact, because confidence of tone is itself a learned pattern.</p>
+    </div>
+    <div class="verdict-card maybe">
+      <div class="verdict-tag">⚠ Sort of — with caveats</div>
+      <h4>Browse the internet or access real-time data</h4>
+      <p>Base LLMs cannot. Some are given external tools (search APIs, etc.) by developers that let them retrieve live data — but that's a plugin, not a capability of the model itself.</p>
+    </div>
+    <div class="verdict-card maybe">
+      <div class="verdict-tag">⚠ Sort of — with caveats</div>
+      <h4>Remember past conversations</h4>
+      <p>Within a single conversation window, context is maintained. But LLMs have no persistent memory across sessions unless it's explicitly engineered into the system around them.</p>
+    </div>
+  </div>
+
+  <hr class="rule-heavy">
+
+  <!-- SECTION 4: HALLUCINATION -->
+  <div class="section-marker">
+    <span class="section-num">04</span>
+    <span class="section-title">Hallucination: When Pattern Meets Void</span>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <p class="lede">"Hallucination" is what happens when an LLM fills a gap in its knowledge with a plausible-sounding fabrication — delivered with total confidence.</p>
+      <p>This isn't a bug in the traditional sense. It is a direct consequence of how these systems work. The model's job is to produce the most likely next token. If a question has a correct answer the model hasn't seen enough of, it will produce a likely-sounding answer anyway — because producing nothing is not how it was trained.</p>
+      <p>Famous examples include lawyers who submitted AI-generated briefs full of entirely invented case citations. Each fake case sounded completely real: plausible names, plausible courts, plausible dates. Because that's what a case citation sounds like.</p>
+    </div>
+    <div>
+      <div class="fact-box">
+        <div class="fact-box-label">Hallucination Risk Guide</div>
+        <h3>When to Be Most Skeptical</h3>
+        <ul>
+          <li><span class="bullet">⚠</span> Specific statistics, numbers, or percentages</li>
+          <li><span class="bullet">⚠</span> Citations, references, quotes from real people</li>
+          <li><span class="bullet">⚠</span> Niche or recent events (especially after training cutoff)</li>
+          <li><span class="bullet">⚠</span> Medical, legal, or financial specifics</li>
+          <li><span class="bullet">⚠</span> Information about obscure or private individuals</li>
+          <li><span class="bullet">⚠</span> Software version details and API specifics</li>
+          <li><span class="bullet">✓</span> General, well-known concepts in training data</li>
+          <li><span class="bullet">✓</span> Text formatting and rewriting tasks</li>
+          <li><span class="bullet">✓</span> Well-documented coding patterns</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <hr class="rule-heavy">
+
+  <!-- SECTION 5: MYTH/FACT -->
+  <div class="section-marker">
+    <span class="section-num">05</span>
+    <span class="section-title">Myth vs. Reality: The Quick Reference</span>
+  </div>
+
+  <table class="myth-table">
+    <thead>
+      <tr>
+        <th style="width:46%">What People Say</th>
+        <th>What's Actually True</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="myth-col">"The AI understands what you're saying."</td>
+        <td class="fact-col">It processes tokens (chunks of text) and predicts continuations. Understanding, in the cognitive sense, is not involved.</td>
+      </tr>
+      <tr>
+        <td class="myth-col">"It gets smarter the more you talk to it."</td>
+        <td class="fact-col">The base model's weights don't change during a conversation. It isn't learning from you live. It's reading your words as context for its next prediction.</td>
+      </tr>
+      <tr>
+        <td class="myth-col">"It has opinions and beliefs."</td>
+        <td class="fact-col">It produces text that resembles opinions and beliefs, because it was trained on text written by people who had them. The outputs aren't backed by a perspective.</td>
+      </tr>
+      <tr>
+        <td class="myth-col">"If it says it with confidence, it must be right."</td>
+        <td class="fact-col">Confident tone is a pattern, not a reliability signal. LLMs often state incorrect things more confidently than uncertain ones.</td>
+      </tr>
+      <tr>
+        <td class="myth-col">"It knows what's happening in the world right now."</td>
+        <td class="fact-col">Training has a cutoff date. Without external tools, the model has no access to anything that happened after that point.</td>
+      </tr>
+      <tr>
+        <td class="myth-col">"It refuses things because it's scared or doesn't want to."</td>
+        <td class="fact-col">Refusals are trained behaviors — outputs humans reinforced during training to reduce harm. There is no fear or reluctance involved.</td>
+      </tr>
+      <tr>
+        <td class="myth-col">"It's just Google, but smarter."</td>
+        <td class="fact-col">A search engine retrieves existing documents. An LLM generates new text based on patterns. Both look up things — but the mechanism and failure modes are completely different.</td>
+      </tr>
+      <tr>
+        <td class="myth-col">"Claude / ChatGPT / Gemini are all the same."</td>
+        <td class="fact-col">They share an architecture (Transformer) and a general approach, but are trained on different data with different fine-tuning. Behavior differs meaningfully across systems.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <hr class="rule-heavy">
+
+  <!-- SECTION 6: THE RIGHT MENTAL MODEL -->
+  <div class="section-marker">
+    <span class="section-num">06</span>
+    <span class="section-title">The Right Mental Model</span>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <p class="lede">Think of an LLM as a very sophisticated statistical mirror of human writing — not a mind, not a database, not an oracle.</p>
+      <p>It reflects patterns in what humans wrote. Ask it to write like a scientist, it reflects how scientists write. Ask it about history, it reflects the consensus of historical writing in its training. Ask it something false, it may well reflect the false thing back, because false things are also in its training data.</p>
+      <p>This makes LLMs genuinely powerful tools — for drafting, brainstorming, explaining, translating, and generating. But it makes them unreliable as sources of fact, dangerous as autonomous decision-makers, and philosophically hollow as social companions.</p>
+      <p>The mistake isn't using them. The mistake is forgetting what they are while you use them.</p>
+    </div>
+    <div>
+      <div class="analogy">
+        <div class="analogy-icon">🪞</div>
+        <div>
+          <h4>The Mirror Analogy</h4>
+          <p>A mirror is incredibly useful. You'd be lost without one. But a mirror cannot tell you if you look good — it only shows you what's there. Don't mistake the reflection for an opinion.</p>
+        </div>
+      </div>
+      <div class="analogy">
+        <div class="analogy-icon">🌊</div>
+        <div>
+          <h4>The Ocean Analogy</h4>
+          <p>An LLM's training data is like the ocean. Throw in a question (a stone), and the ripple pattern that emerges is the model's response. The ocean doesn't understand stones — it just responds to them in ways shaped by its own nature.</p>
+        </div>
+      </div>
+      <div class="analogy">
+        <div class="analogy-icon">🎭</div>
+        <div>
+          <h4>The Actor Analogy</h4>
+          <p>A great actor can play a genius, a villain, or a saint convincingly. That doesn't mean they are those things. An LLM can write convincingly as an expert in anything. That doesn't mean it is one.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="rule-heavy">
+
+  <!-- SECTION 7: QUICK RULES -->
+  <div class="section-marker">
+    <span class="section-num">07</span>
+    <span class="section-title">The Five Rules for Using LLMs Without Getting Burned</span>
+  </div>
+
+  <div class="three-col">
+    <div class="fact-box">
+      <div class="fact-box-label">Rule 01</div>
+      <h3>Verify anything factual</h3>
+      <p style="font-size:0.9rem; margin-top: 8px;">If accuracy matters — dates, citations, statistics, names — look it up from a primary source. Treat LLM output as a starting draft, not a finished answer.</p>
+    </div>
+    <div class="fact-box">
+      <div class="fact-box-label">Rule 02</div>
+      <h3>Ask for reasoning, not just answers</h3>
+      <p style="font-size:0.9rem; margin-top: 8px;">Ask the model to show its work. You can often catch errors more easily when you can see the steps — and step-by-step prompting actually improves accuracy.</p>
+    </div>
+    <div class="fact-box">
+      <div class="fact-box-label">Rule 03</div>
+      <h3>Don't confuse confident with correct</h3>
+      <p style="font-size:0.9rem; margin-top: 8px;">Tone is a trained behavior, not a signal of accuracy. A model stating something incorrectly will often sound just as sure as when it's right.</p>
+    </div>
+    <div class="fact-box">
+      <div class="fact-box-label">Rule 04</div>
+      <h3>Keep time-sensitivity in mind</h3>
+      <p style="font-size:0.9rem; margin-top: 8px;">Any question about current events, recent research, prices, or who holds a position right now requires external verification. The model's knowledge has an expiry date.</p>
+    </div>
+    <div class="fact-box">
+      <div class="fact-box-label">Rule 05</div>
+      <h3>Use it as a tool, not an authority</h3>
+      <p style="font-size:0.9rem; margin-top: 8px;">An LLM is brilliant at helping you think, draft, and explore. It is not a doctor, a lawyer, a financial advisor, or a news source. Act accordingly.</p>
+    </div>
+    <div class="fact-box" style="background: var(--ink); border-color: var(--ink);">
+      <div class="fact-box-label" style="color: var(--paper); opacity: 0.6;">In Short</div>
+      <h3 style="color: var(--paper);">It's a power tool.</h3>
+      <p style="font-size:0.9rem; margin-top: 8px; color: #ccc5b9;">Power tools are transformatively useful. They also cause serious harm when misused or trusted past their design limits. The operator is always responsible for the output.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footnote-area">
+  <h2>In the end, it's just math.</h2>
+  <p>Billions of parameters, trained on human text, predicting the next most likely word. It can do extraordinary things within that frame. It cannot step outside of it.</p>
+  <p>The anthropomorphism isn't malicious — it's human instinct. We see language and assume a mind. But language is the output, not the evidence of thought.</p>
+  <div class="final-mono">LLMs for Dummies &nbsp;·&nbsp; Plain Language Technology Review &nbsp;·&nbsp; Share freely</div>
+</div>
+
+</body>
+</html>
